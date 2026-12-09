@@ -8,7 +8,6 @@ import android.util.Base64
 import app.gamenative.PrefManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.json.JSONObject
 import timber.log.Timber
@@ -26,7 +25,7 @@ object KeyAttestationHelper {
 
     private const val TAG = "KeyAttestationHelper"
 
-    private val httpClient = OkHttpClient.Builder()
+    private val httpClient = Net.http.newBuilder()
         .connectTimeout(10, TimeUnit.SECONDS)
         .readTimeout(10, TimeUnit.SECONDS)
         .build()

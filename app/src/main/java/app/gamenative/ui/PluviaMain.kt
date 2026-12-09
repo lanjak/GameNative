@@ -294,6 +294,16 @@ private fun resolveGameAppId(context: Context, appId: String): GameResolutionRes
 }
 
 
+/**
+ * First screen on a cold start. The library opens when Steam is signed in, any store has a saved
+ * sign-in, or the user tapped "Skip login" before; otherwise the login screen opens.
+ */
+internal fun startRoute(context: Context): String = when {
+    SteamService.isLoggedIn -> PluviaScreen.Home.route + "?offline=false"
+    StoreGames.anyAccount(context) || PrefManager.loginSkipped -> PluviaScreen.Home.route + "?offline=true"
+    else -> PluviaScreen.LoginUser.route
+}
+
 /** Check if launch should be deferred — Steam needs login, GOG/Epic/Amazon need service startup */
 private fun needsDeferLaunch(context: Context, appId: String): Boolean {
     val gameSource = ContainerUtils.extractGameSourceFromContainerId(appId)
@@ -2174,19 +2184,7 @@ fun PluviaMain(
                 }
             }
 
-            val startDestination = rememberSaveable {
-                when {
-                    SteamService.isLoggedIn -> PluviaScreen.Home.route + "?offline=false"
-                    // skip login screen if any service has stored credentials
-                    SteamUtils.hasStoredCredentials() ||
-                        GOGService.hasStoredCredentials(context) ||
-                        EpicService.hasStoredCredentials(context) ||
-                        AmazonService.hasStoredCredentials(context) ||
-                        StoreGames.anySignedIn(context) ->
-                        PluviaScreen.Home.route + "?offline=true"
-                    else -> PluviaScreen.LoginUser.route
-                }
-            }
+            val startDestination = rememberSaveable { startRoute(context) }
 
             NavHost(
                 navController = navController,
@@ -2198,6 +2196,7 @@ fun PluviaMain(
                         connectionState = state.connectionState,
                         onRetryConnection = viewModel::retryConnection,
                         onContinueOffline = {
+                            PrefManager.loginSkipped = true
                             navController.navigate(PluviaScreen.Home.route + "?offline=true")
                         },
                         onPlatformSignedIn = {

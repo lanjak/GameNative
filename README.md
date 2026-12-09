@@ -61,6 +61,14 @@ It's still early. Not every game runs yet, and some need tweaking to play well, 
 4. Install your game
 5. Hit play and enjoy
 
+### Local games only
+
+You can play games that are already on the device without a store account:
+
+1. On the login screen, tap **Skip login**. The app remembers this and opens the library on the next start.
+2. On the **Custom** tab, tap **+** and select the folder that contains the game.
+3. To stop all calls to GameNative servers and all analytics, turn on *Settings → Info → Local-only mode*. The first game launch still downloads the Wine runtime from downloads.gamenative.app.
+
 ## Support
 
 The fastest way to get help is the [Discord server](https://discord.gg/2hKv4VfZfE) — we're 35k+ strong and someone's usually around.
@@ -118,6 +126,8 @@ This is how we figure out which games work, how well they run, and which configs
 - Recommendation interactions
 - App lifecycle events (foreground/background)
 - Cloud sync events
+
+*Settings → Info → Local-only mode* turns off all analytics, including the events that are always collected.
 
 The full [Privacy Policy](PrivacyPolicy/README.md) has the details.
 

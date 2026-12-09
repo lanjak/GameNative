@@ -12,12 +12,16 @@ import app.gamenative.data.isUpdatePending
 import app.gamenative.db.dao.StoreGameDao
 import app.gamenative.enums.Marker
 import app.gamenative.events.AndroidEvent
+import app.gamenative.service.amazon.AmazonService
+import app.gamenative.service.epic.EpicService
+import app.gamenative.service.gog.GOGService
 import app.gamenative.service.download.GameDownloadService
 import app.gamenative.service.download.NativeTreeDelete
 import app.gamenative.service.ea.EaInstallerData
 import app.gamenative.ui.util.SnackbarManager
 import app.gamenative.utils.LocaleHelper
 import app.gamenative.utils.MarkerUtils
+import app.gamenative.utils.SteamUtils
 import app.gamenative.utils.StorageUtils
 import com.winlator.container.Container
 import dagger.hilt.EntryPoint
@@ -115,6 +119,14 @@ object StoreGames {
     /** A signed-in account on a store the helper does not rule out. */
     fun anySignedIn(context: Context): Boolean =
         StoreAdapters.all.any { it.isSignedIn(context) && availability(context, it.source) != Availability.UNAVAILABLE }
+
+    /** A saved sign-in for Steam, GOG, Epic, Amazon or an adapter store. */
+    fun anyAccount(context: Context): Boolean =
+        SteamUtils.hasStoredCredentials() ||
+            GOGService.hasStoredCredentials(context) ||
+            EpicService.hasStoredCredentials(context) ||
+            AmazonService.hasStoredCredentials(context) ||
+            anySignedIn(context)
 
     private suspend fun ensureHelper(context: Context, adapter: StoreAdapter): Result<Unit> {
         when (availability(context, adapter.source)) {

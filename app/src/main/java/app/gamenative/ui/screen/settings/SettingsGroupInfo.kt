@@ -12,6 +12,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import app.gamenative.Constants
+import app.gamenative.PluviaApp
 import app.gamenative.PrefManager
 import app.gamenative.R
 import app.gamenative.billing.Membership
@@ -87,6 +88,19 @@ fun SettingsGroupInfo() {
             onCheckedChange = {
                 usageAnalytics = it
                 PrefManager.usageAnalyticsEnabled = it
+            },
+        )
+
+        var localOnly by rememberSaveable { mutableStateOf(PrefManager.localOnlyMode) }
+        SettingsSwitch(
+            colors = settingsTileColorsAlt(),
+            state = localOnly,
+            title = { Text(stringResource(R.string.settings_info_local_only_title)) },
+            subtitle = { Text(text = stringResource(R.string.settings_info_local_only_subtitle)) },
+            onCheckedChange = {
+                localOnly = it
+                PrefManager.localOnlyMode = it
+                PluviaApp.applyLocalOnlyMode()
             },
         )
     }

@@ -80,10 +80,13 @@ object PlayIntegrity {
         }
         cloudProjectNumber = projectNumber
         manager = IntegrityManagerFactory.createStandard(application)
-        startPrepare()
+        // Tokens only go to GameNative's servers, which local-only mode does not call.
+        // requestToken prepares the provider on first use if the mode is turned off later.
+        if (!PrefManager.localOnlyMode) startPrepare()
     }
 
     suspend fun requestToken(requestBodyBytes: ByteArray): String? {
+        if (PrefManager.localOnlyMode) return null
         val provider = awaitProvider() ?: return null
         val hash = sha256Hex(requestBodyBytes)
 

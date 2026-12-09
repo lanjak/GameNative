@@ -1,5 +1,7 @@
 package app.gamenative.utils
 
+import app.gamenative.PrefManager
+import app.gamenative.api.GameNativeApi
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.awaitCancellation
@@ -10,7 +12,10 @@ import okhttp3.Call
 import okhttp3.Callback
 import okhttp3.Dns
 import okhttp3.Dispatcher
+import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrl
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
+import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import okhttp3.Protocol
 import okhttp3.Response
@@ -48,8 +53,30 @@ object Net {
         }
     }
 
+    /**
+     * True for GameNative's own servers (the API, the relay, the debug API base URL). Static files on
+     * downloads.gamenative.app (Wine runtime, components) are not included: games need them to run.
+     */
+    fun isGameNativeService(url: HttpUrl): Boolean {
+        val host = url.host
+        if (host == "gamenative.app" || host.endsWith(".gamenative.app")) return host != "downloads.gamenative.app"
+        val api = GameNativeApi.BASE_URL.toHttpUrlOrNull() ?: return false
+        return host == api.host && url.port == api.port
+    }
+
+    /** In local-only mode, a call to a GameNative server fails as if the device were offline. */
+    val localOnlyBlock = Interceptor { chain ->
+        val url = chain.request().url
+        if (isGameNativeService(url) && PrefManager.localOnlyMode) {
+            throw LocalOnlyModeException(url.host)
+        }
+        chain.proceed(chain.request())
+    }
+
+    // Every client that calls a GameNative server is built from this one, so localOnlyBlock covers them.
     val http: OkHttpClient by lazy {
         OkHttpClient.Builder()
+            .addInterceptor(localOnlyBlock)
             .dns(fallbackDns)
             .connectTimeout(30, TimeUnit.SECONDS)
             .readTimeout(60, TimeUnit.SECONDS)
@@ -83,6 +110,8 @@ object Net {
             .build()
     }
 }
+
+class LocalOnlyModeException(host: String) : IOException("Local-only mode: request to $host blocked")
 
 /**
  * Runs the call and hands the response to [block] on the IO dispatcher. Cancelling the coroutine

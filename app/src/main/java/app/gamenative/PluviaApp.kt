@@ -176,6 +176,7 @@ class PluviaApp : SplitCompatApplication() {
             }
         }
         PostHogAndroid.setup(this, postHogConfig)
+        applyLocalOnlyMode()
         com.posthog.PostHog.register("build_flavor", BuildConfig.FLAVOR)
         DeviceInfo.registerSuperProperties(this)
         Thread({ DeviceInfo.registerGpuSuperProperties(applicationContext) }, "device-info").apply { isDaemon = true }.start()
@@ -265,6 +266,11 @@ class PluviaApp : SplitCompatApplication() {
     companion object {
         @JvmField
         val events: EventDispatcher = EventDispatcher()
+
+        /** Local-only mode sends no analytics. Network calls are blocked in Net.localOnlyBlock. */
+        fun applyLocalOnlyMode() {
+            if (PrefManager.localOnlyMode) com.posthog.PostHog.optOut() else com.posthog.PostHog.optIn()
+        }
         internal var onDestinationChangedListener: NavChangedListener? = null
 
         private lateinit var instance: PluviaApp

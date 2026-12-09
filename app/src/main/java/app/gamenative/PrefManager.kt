@@ -2071,6 +2071,19 @@ object PrefManager {
         get() = getPref(USAGE_ANALYTICS_ENABLED, true)
         set(value) { setPref(USAGE_ANALYTICS_ENABLED, value) }
 
+    // Set by "Skip login": later cold starts open the library instead of the login screen.
+    private val LOGIN_SKIPPED = booleanPreferencesKey("login_skipped")
+    var loginSkipped: Boolean
+        get() = getPref(LOGIN_SKIPPED, false)
+        set(value) { setPref(LOGIN_SKIPPED, value) }
+
+    // No calls to GameNative's API and relay servers and no analytics (Net.localOnlyBlock,
+    // PluviaApp.applyLocalOnlyMode). Runtime and component downloads still work.
+    private val LOCAL_ONLY_MODE = booleanPreferencesKey("local_only_mode")
+    var localOnlyMode: Boolean
+        get() = getPref(LOCAL_ONLY_MODE, false)
+        set(value) { setPref(LOCAL_ONLY_MODE, value) }
+
     // FEX code maps: record which code FEX translated and upload it (FexCodeMaps). The key is the one of the
     // earlier single FEX code cache switch, so a player who turned that off stays off.
     private val FEX_CODE_MAP_UPLOAD_ENABLED = booleanPreferencesKey("fex_code_cache_enabled")

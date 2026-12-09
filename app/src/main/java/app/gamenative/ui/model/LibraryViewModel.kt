@@ -110,7 +110,13 @@ class LibraryViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
 ) : ViewModel() {
 
-    private val _state = MutableStateFlow(LibraryState(isLoading = true))
+    // With no store account the only games are custom games, so open on their tab.
+    private val _state = MutableStateFlow(
+        LibraryState(
+            isLoading = true,
+            currentTab = if (StoreGames.anyAccount(context)) LibraryTab.ALL else LibraryTab.LOCAL,
+        ),
+    )
     val state: StateFlow<LibraryState> = _state.asStateFlow()
 
     // Keep the library scroll state. This will last longer as the VM will stay alive.

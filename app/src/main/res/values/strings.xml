@@ -1565,6 +1565,8 @@
     <string name="boot_progress_core_driver">core driver %1$s</string>
     <string name="settings_info_usage_analytics_title">Usage analytics</string>
     <string name="settings_info_usage_analytics_subtitle">We never track personal information. Disabling this stops non-essential analytics, however core game performance data is still collected as a legitimate interest to improve compatibility.</string>
+    <string name="settings_info_local_only_title">Local-only mode</string>
+    <string name="settings_info_local_only_subtitle">Do not contact GameNative servers and send no analytics. Update checks, recommendations, community configs, compatibility data, shader caches, Optimize and support uploads stop working. Wine runtime and component downloads still work.</string>
 
     <!-- Settings: Themes -->
     <string name="themes_title">Themes</string>
