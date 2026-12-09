@@ -26,8 +26,12 @@ class FakeDataStore(initial: Preferences = emptyPreferences()) : DataStore<Prefe
     }
 }
 
-/** Polls [condition] until it returns true or [timeoutMs] elapses; fails the test on timeout. */
-fun awaitUntil(timeoutMs: Long = 2_000, condition: () -> Boolean) {
+/**
+ * Polls [condition] until it returns true or [timeoutMs] elapses; fails the test on timeout.
+ * PrefManager writes run on Dispatchers.IO, which the full parallel suite keeps busy, so the
+ * budget is generous; a passing run returns as soon as the condition holds.
+ */
+fun awaitUntil(timeoutMs: Long = 10_000, condition: () -> Boolean) {
     val deadline = System.currentTimeMillis() + timeoutMs
     while (!condition()) {
         check(System.currentTimeMillis() <= deadline) { "Timed out after ${timeoutMs}ms waiting for condition" }
